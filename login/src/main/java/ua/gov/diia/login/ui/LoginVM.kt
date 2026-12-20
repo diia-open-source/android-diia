@@ -8,6 +8,7 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -133,6 +134,8 @@ class LoginVM @Inject constructor(
                     try {
                         authToken = apiAuth.getTestToken(data.hard, data.hardMap).token
                         _navigation.tryEmit(Navigation.ToPinCreation)
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         withCrashlytics.sendNonFatalError(e)
                     }
