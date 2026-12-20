@@ -3,6 +3,7 @@ package ua.gov.diia.core.util.extensions.vm
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,6 +33,8 @@ fun <T> T.executeAction(
         try {
             action.invoke(this)
             resetErrorCounter()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             setLastAction {
                 executeAction(
@@ -71,6 +74,8 @@ fun <T> T.executeActionOnFlow(
             }
             action.invoke(this)
             resetErrorCounter()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             setLastAction {
                 executeActionOnFlow(
